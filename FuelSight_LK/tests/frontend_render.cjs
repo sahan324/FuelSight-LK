@@ -1,0 +1,10 @@
+/* Minimal React element-tree smoke test (not browser E2E). */
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+class Component { constructor(props){this.props=props;this.state={}} setState(p,cb){this.state={...this.state,...p};if(cb)cb()} }
+const React={Component,createElement:(type,props,...children)=>({type,props:props||{},children})};let app;
+const ctx=vm.createContext({React,ReactDOM:{render:el=>{app=new el.type(el.props)}},document:{getElementById:()=>({})},console,window:{scrollTo(){}},fetch:async()=>{throw new Error('Unexpected network')},Set,Math,Number,JSON});
+vm.runInContext(fs.readFileSync('frontend/app.js','utf8'),ctx);
+const fixture=JSON.parse(fs.readFileSync('tests/ui_fixture.json','utf8'));
+function words(tree){if(tree==null||tree===false)return '';if(Array.isArray(tree))return tree.map(words).join(' ');if(typeof tree==='object')return words(tree.children);return String(tree)}
+function count(tree,cls){if(tree==null||typeof tree!=='object')return 0;if(Array.isArray(tree))return tree.reduce((n,x)=>n+count(x,cls),0);return (tree.props?.className===cls?1:0)+count(tree.children,cls)}
+app.state.publicData=fixture.public;let tree=app.render();assert(words(tree).includes('Know before you go.'));assert.equal(count(tree,'station-card'),10);app.state.query='FS01';assert.equal(count(app.render(),'station-card'),1);app.state.query='';app.state.page='research';app.state.report=fixture.research;assert(words(app.render()).includes('Experiment 2'));app.state.page='login';assert(words(app.render()).includes('Use admin demo'));app.state.user=fixture.operator;app.state.inventory=fixture.inventory;app.state.page='operator';assert(words(app.render()).includes('Save stock'));app.state.user=fixture.admin;app.state.pred=fixture.predictions;app.state.page='admin';assert(words(app.render()).includes('Replenishment queue'));app.state.showExplain=true;app.state.explanation=fixture.explain;assert(words(app.render()).includes('Why this prediction?'));console.log('Frontend component render smoke test passed (7 views + filter). No browser interaction tested.');

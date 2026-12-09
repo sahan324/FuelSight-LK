@@ -1,0 +1,45 @@
+{
+  "features": [
+    "observed_stock",
+    "capacity",
+    "mean_hourly_sales",
+    "recent_hourly_sales",
+    "hours_to_delivery",
+    "planned_litres",
+    "update_age_hours",
+    "hour_sin",
+    "hour_cos",
+    "weekend",
+    "grade_code",
+    "alternative_km"
+  ],
+  "feature_labels": [
+    "Reported stock (L)",
+    "Tank capacity (L)",
+    "Historical hourly sales (L)",
+    "Recent hourly sales (L)",
+    "Hours to planned delivery",
+    "Planned delivery (L)",
+    "Age of stock update (h)",
+    "Hour (sin)",
+    "Hour (cos)",
+    "Weekend",
+    "Fuel grade",
+    "Alternative station distance (km)"
+  ],
+  "calibration_coef": 1.0646798285900807,
+  "calibration_intercept": -0.022842246454484797,
+  "train_rows": 31548,
+  "validation_rows": 7788,
+  "test_rows": 8448,
+  "seed": 2026,
+  "prediction_horizon_hours": 24,
+  "snapshot_interval_hours": 6,
+  "split": "Days 0\u2013238 training, 240\u2013298 validation, 300\u2013363 test; 24h purges and censoring",
+  "thresholds": {
+    "XGBoost": 0.39999999999999997,
+    "Inventory threshold": 0.875,
+    "Historical demand": 0.39999999999999997
+  },
+  "demo_timestamp": "2025-12-31 23:00:00"
+}
